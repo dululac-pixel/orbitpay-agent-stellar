@@ -18,12 +18,20 @@ BASE = (sys.argv[1] if len(sys.argv) > 1
 
 
 def get(path, method="GET"):
-    req = urllib.request.Request(BASE + path, method=method)
+    # Explicit empty body for non-GET: some proxies (Railway edge) hold a
+    # POST with no Content-Length open instead of forwarding it.
+    req = urllib.request.Request(
+        BASE + path, method=method,
+        data=b"" if method != "GET" else None)
+    # Header names are case-insensitive and proxies (e.g. Railway) may
+    # lowercase them, so normalize keys before lookup.
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
-            return r.status, dict(r.headers), r.read()
+            return r.status, {k.lower(): v for k, v in r.headers.items()}, \
+                r.read()
     except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers), e.read()
+        return e.code, {k.lower(): v for k, v in e.headers.items()}, \
+            e.read()
 
 
 def check(name, cond, detail=""):
@@ -51,7 +59,7 @@ for path in ("/api/alpha", "/api/network"):
     terms[path] = json.loads(body)
     check(f"402 {path}", code == 402
           and terms[path]["challenge_id"]
-          and headers.get("PAYMENT-REQUIRED"),
+          and headers.get("payment-required"),
           f"{terms[path]['amount']} {terms[path]['asset_code']} "
           f"resource={terms[path]['resource']}")
 check("distinct prices", terms["/api/alpha"]["amount"]

@@ -12,10 +12,23 @@ The wire surface is x402 v2-shaped (`PAYMENT-REQUIRED` /
 Built for **Stellar Hacks: Full Orbit** (Dec 2026), connecting two 2026
 tracks: *agents got wallets* (x402/MPP agent payments) × *payments at scale*.
 
-▶ [Watch the 42s demo video (MP4)](demo-video.mp4) — rendered from a live
-vault testnet run log (`demo-vault.log`, regenerate: `python3 make_video.py demo-vault.log`).
+**Live hosted demo (Stellar testnet):**
+<https://orbitpay-agent-stellar-production.up.railway.app/> — seller
+dashboard at `/`, health at
+[`/healthz`](https://orbitpay-agent-stellar-production.up.railway.app/healthz),
+discovery at
+[`/.well-known/orbitpay.json`](https://orbitpay-agent-stellar-production.up.railway.app/.well-known/orbitpay.json),
+paid resources `GET /api/alpha` (0.01 XLM) and `GET /api/network`
+(0.02 XLM) answering `402` until paid. Verify with no payment:
+`.venv/bin/python smoke_hosted.py https://orbitpay-agent-stellar-production.up.railway.app`.
+Hosted on a Railway trial, so it may sleep when idle or expire with the
+trial; the same entrypoint runs anywhere via `server.py`/`Dockerfile`
+(see [DEPLOY-HOSTED.md](DEPLOY-HOSTED.md)).
 
-![OrbitPay dashboard receipt](dashboard.png) (Link, not an embed: MP4s do not render inline everywhere.)
+▶ Demo video (42s MP4) and dashboard screenshot are attached to the
+DoraHacks submission (binaries are not kept in this repo); the video is
+rendered from a live vault testnet run log (`demo-vault.log`,
+regenerate locally: `python3 make_video.py demo-vault.log`).
 
 ## Who it is for
 - **API sellers** who want per-call revenue from agents without billing
@@ -124,6 +137,8 @@ agent's allowlist/budget policy is the second line):
 ```bash
 ORBITPAY_DESTINATION=G... .venv/bin/python server.py   # PORT/HOST env ok
 .venv/bin/python smoke_hosted.py http://127.0.0.1:8000  # no-payment check
+# live demo: .venv/bin/python smoke_hosted.py \
+#   https://orbitpay-agent-stellar-production.up.railway.app
 # or: docker build -t orbitpay . && docker run -p 8000:8000 \
 #       -e ORBITPAY_DESTINATION=G... orbitpay
 ```
@@ -219,14 +234,16 @@ on source IP, so many agents behind one NAT share them; payer proof
 assumes the payment source key signs directly; the x402 scheme is
 `orbitpay-memo` (memo-bound Horizon settlement), **not** the facilitator
 `exact` SEP-41 authorization scheme — an off-the-shelf `@x402/stellar`
-client cannot pay this gateway yet, and the gateway is not deployed at a
-public URL yet (entrypoint ready, deployment pending). Not yet: mainnet
-mode, persistent challenge store, facilitator/MPP interop, real users.
-Those are the roadmap, not mocked claims.
+client cannot pay this gateway yet. The gateway is deployed at a public
+testnet URL (Railway trial, link above; may sleep when idle or expire
+with the trial, and the hosted instance has no vault signer, so hosted
+redeems are Horizon-verified with in-memory anti-replay only). Not yet:
+mainnet mode, persistent challenge store, facilitator/MPP interop, real
+users. Those are the roadmap, not mocked claims.
 
 ## Roadmap
-Facilitator `exact`/MPP interop → public hosted demo → per-agent spend
-reports → mainnet mode with pinned Circle USDC issuer.
+Facilitator `exact`/MPP interop → per-agent spend reports → mainnet
+mode with pinned Circle USDC issuer.
 
 ## License
 MIT — see [LICENSE](LICENSE).
