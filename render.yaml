@@ -1,0 +1,27 @@
+# Render Blueprint — OrbitPay hosted demo (free tier, Docker, testnet only)
+# Deploy: Render Dashboard -> New -> Blueprint -> connect this repo -> Apply.
+# No credit card on the free plan; service spins down after 15 min idle
+# and wakes in ~1 min. Render injects PORT; server.py binds $PORT.
+services:
+  - type: web
+    name: orbitpay-agent-stellar
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      # Seller Stellar TESTNET address that receives 0.01/0.02 XLM per call.
+      # Must be a funded testnet account (Friendbot) — a 0.01 XLM payment
+      # cannot create an unfunded account. Never a mainnet wallet.
+      - key: ORBITPAY_DESTINATION
+        sync: false
+      - key: ORBITPAY_PRICE
+        value: "0.01"
+      - key: ORBITPAY_NETWORK_PRICE
+        value: "0.02"
+      - key: ORBITPAY_RATE_LIMIT
+        value: "30"
+      # No vault identity / secret in the hosted demo: redeems are
+      # Horizon-verified + in-memory anti-replay only. Vault anchoring
+      # stays in demo_vault.py (signer never leaves the operator machine).
