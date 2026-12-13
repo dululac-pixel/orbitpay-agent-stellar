@@ -1,0 +1,34 @@
+[package]
+name = "receipt-vault"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "OrbitPay ReceiptVault: on-chain anti-replay registry for redeemed HTTP 402 challenge_ids (Soroban)"
+
+# Standalone crate (own workspace) so it builds without touching the
+# OrbitPay Python project root.
+[workspace]
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "29"
+
+[dev-dependencies]
+soroban-sdk = { version = "29", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+[profile.release-with-logs]
+inherits = "release"
+debug-assertions = true

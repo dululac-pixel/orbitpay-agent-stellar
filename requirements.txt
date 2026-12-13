@@ -1,0 +1,4 @@
+# Python >= 3.10 (tested 3.12). stellar-sdk pinned to the tested major:
+# the Soroban/scval APIs used here are not in ancient releases.
+stellar-sdk>=17,<18
+pytest>=8

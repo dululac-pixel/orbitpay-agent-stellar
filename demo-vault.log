@@ -1,0 +1,37 @@
+vault contract: CDFA4TDULUOEVU3CHVJ576YVEV4PRAAMGILLIL7GUPES4FSQVDF775KN
+vault admin   : GBEZD5LBZO5RXZRQT756G6EAZNQZAT4AHP4ZBMQ2HHQ4ISDHHJALFDS3 (stellar-cli identity orbitpay-vault-admin)
+vault count before: 4
+seller: GCTSV76AJ2HRKKINZ66J5GIV3F5I7ECFOGSJ3CIJCLSXLNFEE44ZF637
+agent : GCZ2UH6IP7SP3OJID67CLMCSGAG7TPYYZU7QUJKRY7I5ZA57QJ75DLZW
+funding via Friendbot...
+dashboard: http://127.0.0.1:32803/
+
+PAID CALL OK (XLM + vault-anchored): {
+  "data": "market-alpha: Stellar payments settle in ~5s",
+  "resource": "alpha",
+  "receipt": {
+    "challenge_id": "0966aaa1e37b12d2",
+    "tx_hash": "787ed0f949195b16e78ba6c79df6d1c9cec01ed7fc317d0f9568b5644899db69",
+    "resource": "alpha",
+    "amount": "0.01",
+    "asset_code": "XLM",
+    "payer": "GCZ2UH6IP7SP3OJID67CLMCSGAG7TPYYZU7QUJKRY7I5ZA57QJ75DLZW",
+    "at": 1797124398,
+    "vault_contract": "CDFA4TDULUOEVU3CHVJ576YVEV4PRAAMGILLIL7GUPES4FSQVDF775KN",
+    "vault_tx": "6aecdd27e31b2f4e54c62c78955a35e53cfb940c76767720de2b28341165248f"
+  },
+  "paid": "0.01",
+  "paid_xlm": 0.01,
+  "asset_code": "XLM",
+  "spent_by_asset": {
+    "XLM": "0.01"
+  },
+  "tx_hash": "787ed0f949195b16e78ba6c79df6d1c9cec01ed7fc317d0f9568b5644899db69"
+}
+payment tx: https://stellar.expert/explorer/testnet/tx/787ed0f949195b16e78ba6c79df6d1c9cec01ed7fc317d0f9568b5644899db69
+vault tx  : https://stellar.expert/explorer/testnet/tx/6aecdd27e31b2f4e54c62c78955a35e53cfb940c76767720de2b28341165248f
+vault is_redeemed(0966aaa1e37b12d2) = True; count 4 -> 5
+REPLAY REJECTED (HTTP): 402
+ON-CHAIN REPLAY redeem -> False tx: dffb6f00d6cc3d2a6fe94e3ebf42de6f550922db4189e2074c2bfc1f2dd8bbd9
+
+DEMO VAULT DONE — gateway redeem anchored on-chain, replay dead at HTTP and Soroban layers (testnet)
