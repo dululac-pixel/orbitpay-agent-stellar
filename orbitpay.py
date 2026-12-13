@@ -1023,39 +1023,101 @@ def _dashboard(gw: Gateway) -> bytes:
     s = gw.stats()
     def _tx_cell(h):
         return (f"<a href='https://stellar.expert/explorer/testnet/tx/"
-                f"{html.escape(h)}'>{html.escape(h[:16])}…</a>") if h else "—"
+                f"{html.escape(h)}'>{html.escape(h[:10])}…{html.escape(h[-6:])}</a>") if h else "<span class=muted>—</span>"
     rows = "".join(
-        f"<tr><td>{html.escape(r['challenge_id'])}</td>"
-        f"<td>{html.escape(r.get('resource', 'alpha'))}</td>"
-        f"<td>{html.escape(r['amount'])} {html.escape(r['asset_code'])}</td>"
+        f"<tr><td><code>{html.escape(r['challenge_id'][:18])}…</code></td>"
+        f"<td><span class=pill>GET /api/{html.escape(r.get('resource', 'alpha'))}</span></td>"
+        f"<td class=amt>{html.escape(r['amount'])} {html.escape(r['asset_code'])}</td>"
         f"<td>{_tx_cell(r['tx_hash'])}</td>"
         f"<td>{_tx_cell(r.get('vault_tx'))}</td></tr>"
         for r in reversed(s["receipts"])) or \
-        "<tr><td colspan=5>No payments yet — call GET /api/alpha</td></tr>"
-    resource_lines = "".join(
-        f"<li>Resource: <code>GET /api/{html.escape(name)}</code> — "
-        f"<b>{html.escape(spec['price'])} "
-        f"{html.escape(spec['asset_code'])}</b> per call</li>"
+        ("<tr><td colspan=5 class=empty>No payments yet — an agent's first "
+         "paid call will land here as a receipt.</td></tr>")
+    desc = {"alpha": "Alpha signal feed for trading agents",
+            "network": "Live Stellar ledger snapshot from Horizon"}
+    cards = "".join(
+        f"<article class=card><div class=cardtop><span class=method>GET</span>"
+        f"<code>/api/{html.escape(name)}</code><span class=live>● LIVE</span></div>"
+        f"<p>{html.escape(desc.get(name, 'Paid API resource'))}</p>"
+        f"<div class=price>{html.escape(spec['price'])} "
+        f"<small>{html.escape(spec['asset_code'])} / call</small></div>"
+        f"<div class=cardfoot>402 until paid · single-use challenge · "
+        f"payer-proof redeem</div></article>"
         for name, spec in s["resources"].items())
-    vault_line = (f"<li>ReceiptVault (Soroban anti-replay): <code>"
-                  f"{html.escape(s['vault_contract'])}</code></li>"
-                  if s["vault_contract"] else "")
-    page = f"""<!doctype html><html><head><meta charset=utf-8>
-<title>OrbitPay Agent — seller dashboard</title>
-<style>body{{font-family:system-ui;margin:2rem;max-width:44rem}}
-code{{background:#eee;padding:.1rem .3rem;border-radius:.25rem}}
-table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:.35rem .6rem}}</style>
-</head><body><h1>OrbitPay Agent</h1>
-<p>HTTP 402 micropayments for AI agents on Stellar testnet.</p>
-<ul>{resource_lines}
-<li>Seller: <code>{html.escape(s['destination'])}</code></li>
-<li>Challenges issued: {s['challenges_issued']} · open: {s['challenges_open']}
-· redeemed: {s['redeemed']}</li>{vault_line}</ul>
-<h2>Recent receipts</h2><table><tr><th>Challenge</th><th>Resource</th><th>Paid</th><th>Payment tx</th><th>Vault tx</th></tr>
+    vault = (f"<div class=vault><span>ReceiptVault · Soroban anti-replay</span>"
+             f"<code>{html.escape(s['vault_contract'])}</code></div>"
+             if s["vault_contract"] else
+             "<div class=vault><span>Anti-replay</span><code>Horizon-verified · "
+             "in-memory single-use (vault anchoring in demo_vault.py)</code></div>")
+    page = f"""<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>OrbitPay Agent — HTTP 402 micropayments on Stellar</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:#070b16;color:#e8ecf6}}
+a{{color:#7dd3fc;text-decoration:none}}a:hover{{text-decoration:underline}}
+.wrap{{max-width:72rem;margin:0 auto;padding:2.5rem 1.25rem 3rem}}
+header{{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}}
+.logo{{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}}.logo b{{color:#38bdf8}}
+.badge{{border:1px solid #1e3a5f;background:#0b1c33;color:#7dd3fc;border-radius:999px;padding:.35rem .8rem;font-size:.8rem;font-weight:600}}
+.hero{{margin:3rem 0 2rem;max-width:46rem}}
+.hero h1{{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;margin:0 0 1rem;letter-spacing:-.03em}}
+.hero h1 span{{background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.hero p{{color:#9fb0c9;font-size:1.08rem;line-height:1.6;margin:0}}
+.stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem;margin:2rem 0}}
+.stat{{background:#0c1326;border:1px solid #1c2947;border-radius:1rem;padding:1.1rem 1.25rem}}
+.stat b{{font-size:1.9rem;display:block}}.stat span{{color:#8fa3c4;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em}}
+h2{{font-size:1.25rem;margin:2.4rem 0 1rem;letter-spacing:-.01em}}
+.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}}
+.card{{background:linear-gradient(160deg,#0e1730,#0a1020);border:1px solid #22345c;border-radius:1.25rem;padding:1.4rem}}
+.cardtop{{display:flex;align-items:center;gap:.6rem}}.method{{background:#0369a1;color:#e0f2fe;font-weight:700;font-size:.72rem;border-radius:.4rem;padding:.2rem .5rem}}
+.card code{{font-size:1.05rem;font-weight:700}}.live{{margin-left:auto;color:#34d399;font-size:.75rem;font-weight:700}}
+.card p{{color:#9fb0c9;line-height:1.55;min-height:2.6em}}
+.price{{font-size:2.2rem;font-weight:800}}.price small{{font-size:.9rem;color:#8fa3c4;font-weight:600}}
+.cardfoot{{color:#64748b;font-size:.82rem;margin-top:.7rem;border-top:1px solid #1c2947;padding-top:.8rem}}
+.flow{{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}}
+.step{{background:#0c1326;border:1px solid #1c2947;border-radius:1rem;padding:1.2rem}}
+.step i{{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#0ea5e9;color:#fff;font-style:normal;font-weight:800;margin-bottom:.7rem}}
+.step b{{display:block;margin-bottom:.35rem}}.step p{{color:#9fb0c9;margin:0;line-height:1.55;font-size:.93rem}}
+.seller{{background:#0c1326;border:1px solid #1c2947;border-radius:1rem;padding:1.2rem 1.4rem;display:grid;gap:.8rem}}
+.seller span{{color:#8fa3c4;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:.3rem}}
+.seller code,.vault code{{word-break:break-all;color:#bae6fd}}
+table{{width:100%;border-collapse:collapse;background:#0c1326;border:1px solid #1c2947;border-radius:1rem;overflow:hidden}}
+th,td{{text-align:left;padding:.85rem 1rem;border-bottom:1px solid #16223d;font-size:.93rem}}
+th{{color:#8fa3c4;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em}}
+.pill{{background:#172554;color:#93c5fd;border-radius:999px;padding:.2rem .6rem;font-size:.8rem;font-weight:600}}
+.amt{{font-weight:700}}.muted,.empty{{color:#64748b}}
+footer{{color:#64748b;margin-top:2.5rem;line-height:1.6;font-size:.9rem}}
+@media(max-width:640px){{th:nth-child(1),td:nth-child(1){{display:none}}}}
+</style></head><body><div class=wrap>
+<header><div class=logo>◎ Orbit<b>Pay</b> Agent</div>
+<span class=badge>● Stellar testnet · seller dashboard</span></header>
+<section class=hero><h1>APIs that charge agents <span>per call, in XLM.</span></h1>
+<p>HTTP 402 micropayments for AI agents on Stellar. No accounts, no API keys,
+no subscriptions — an agent pays a fraction of a cent, proves it, and the
+data opens. Every challenge is single-use and bound to its resource.</p></section>
+<section class=stats>
+<div class=stat><b>{s['challenges_issued']}</b><span>Challenges issued</span></div>
+<div class=stat><b>{s['challenges_open']}</b><span>Open now</span></div>
+<div class=stat><b>{s['redeemed']}</b><span>Paid &amp; redeemed</span></div>
+<div class=stat><b>{len(s['resources'])}</b><span>Paid resources</span></div>
+</section>
+<h2>Paid resources</h2><section class=cards>{cards}</section>
+<h2>How an agent pays</h2><section class=flow>
+<div class=step><i>1</i><b>Call the API</b><p>Agent requests a resource and gets <b>402 Payment Required</b> with price, destination and a single-use challenge.</p></div>
+<div class=step><i>2</i><b>Pay on Stellar</b><p>Agent sends the exact amount with memo = challenge_id. Settlement in seconds, fees a fraction of a cent.</p></div>
+<div class=step><i>3</i><b>Prove &amp; redeem</b><p>Agent retries with the tx hash plus a payer signature proof. Replay, wrong asset and wrong amount are rejected.</p></div>
+<div class=step><i>4</i><b>Data opens</b><p>Payment verified on Horizon, challenge burned, resource served — receipt anchored below.</p></div>
+</section>
+<h2>Seller</h2><section class=seller>
+<div><span>Destination (testnet)</span><code>{html.escape(s['destination'])}</code></div>
+{vault}</section>
+<h2>Recent receipts</h2>
+<table><tr><th>Challenge</th><th>Resource</th><th>Paid</th><th>Payment tx</th><th>Vault tx</th></tr>
 {rows}</table>
-<p>Unpaid calls get <code>402</code> + payment terms; agents pay with
-memo = challenge_id and retry with the tx hash plus a payer
-signature proof. Challenges are single-use and expire quickly.</p></body></html>"""
+<footer>Unpaid calls receive 402 + payment terms (x402-style headers ride
+alongside). Challenges expire quickly and can never be redeemed twice.
+Discovery: <code>/.well-known/orbitpay.json</code> · Health: <code>/healthz</code></footer>
+</div></body></html>"""
     return page.encode()
 
 
